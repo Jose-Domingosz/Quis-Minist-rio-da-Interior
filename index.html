@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MININT - Concurso Público</title>
+    <style>
+        :root {
+            --police-navy: #0a192f;
+            --police-blue: #172a45;
+            --police-gold: #f59e0b;
+            --light-color: #f8fafc;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--police-navy);
+            color: var(--light-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        #game-wrapper {
+            width: 100%;
+            max-width: 480px;
+            background: var(--police-blue);
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+            border: 2px solid rgba(245, 158, 11, 0.15);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 80vh;
+            position: relative;
+        }
+
+        header {
+            border-bottom: 2px solid rgba(255,255,255,0.08);
+            padding-bottom: 15px;
+            margin-bottom: 15px;
+        }
+
+        .title-badge {
+            background: var(--police-gold);
+            color: var(--police-navy);
+            font-size: 0.75rem;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 20px;
+            text-transform: uppercase;
+            display: inline-block;
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+        }
+
+        h1 {
+            font-size: 1.4rem;
+            color: #ffffff;
+            font-weight: 700;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .stat-card {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 8px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .stat-card p {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: #94a3b8;
+            margin-bottom: 2px;
+        }
+
+        .stat-card span {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        #lives-card span {
+            color: var(--danger-color);
+            letter-spacing: 2px;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin-top: 12px;
+            overflow: hidden;
+        }
+
+        #progress-indicator {
+            height: 100%;
+            width: 0%;
+            background: var(--success-color);
+            transition: width 0.3s ease;
+        }
+
+        .progress-label {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            text-align: right;
+            margin-top: 4px;
+        }
+
+        /* Screens */
+        .screen {
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* Start Screen */
+        #start-screen {
+            text-align: center;
+            padding: 10px 5px;
+        }
+
+        .logo-emblem {
+            font-size: 4rem;
+            margin-bottom: 15px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .instructions {
+            background: rgba(0,0,0,0.2);
+            padding: 15px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255,255,255,0.05);
+            text-align: left;
+        }
+
+        .instructions h3 {
+            font-size: 1rem;
+            color: var(--police-gold);
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .instructions li {
+            font-size: 0.85rem;
+            margin-left: 18px;
+            margin-bottom: 6px;
+            color: #cbd5e1;
+            line-height: 1.4;
+        }
+
+        .save-banner {
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px dashed var(--success-color);
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            margin-bottom: 15px;
+            color: #a7f3d0;
+        }
+
+        /* Game Play Screen */
+        #question-area {
+            font-size: 1.1rem;
+            font-weight: 600;
+            line-height: 1.5;
+            margin-bottom: 20px;
+            min-height: 90px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: #ffffff;
+            padding: 0 5px;
+        }
+
+        #options-area {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-button {
+            background: rgba(255,255,255,0.05);
+            color: #e2e8f0;
+            border: 1.5px solid rgba(255, 255, 255, 0.1);
+            padding: 14px 18px;
+            font-size: 0.92rem;
+            font-weight: 500;
+            border-radius: 14px;
+            cursor: pointer;
+            text-align: left;
+            line-height: 1.4;
+            transition: all 0.2s ease;
+        }
+
+        .option-button:active {
+            background: rgba(255,255,255,0.15);
+            transform: scale(0.98);
+        }
+
+        .option-button.correct {
+            background-color: var(--success-color) !important;
+            border-color: var(--success-color) !important;
+            color: white !important;
+            font-weight: bold;
+        }
+
+        .option-button.wrong {
+            background-color: var(--danger-color) !important;
+            border-color: var(--danger-color) !important;
+            color: white !important;
+            font-weight: bold;
+        }
+
+        /* Game Over Screen */
+        #gameover-screen {
+            text-align: center;
+        }
+
+        .gameover-title {
+            font-size: 1.8rem;
+            color: var(--danger-color);
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            font-weight: 800;
+        }
+
+        .results-box {
+            background: rgba(0,0,0,0.3);
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .results-box p {
+            margin-bottom: 10px;
+            font-size: 1rem;
+            color: #94a3b8;
+        }
+
+        .results-box p strong {
+            color: #fff;
+            font-size: 1.2rem;
+        }
+
+        /* Ad-Wall Ecrã */
+        #ad-screen {
+            text-align: center;
+        }
+
+        #ad-screen h2 {
+            font-size: 1.6rem;
+            color: var(--police-gold);
+            margin-bottom: 15px;
+            text-transform: uppercase;
+        }
+
+        #ad-screen p {
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: #cbd5e1;
+            margin-bottom: 25px;
+        }
+
+        /* Offline Block Ecrã */
+        #offline-screen {
+            text-align: center;
+        }
+
+        #offline-screen h2 {
+            color: var(--danger-color);
+            margin-bottom: 15px;
+        }
+
+        /* Global Buttons */
+        .primary-btn {
+            background: var(--police-gold);
+            color: var(--police-navy);
+            border: none;
+            padding: 16px;
+            border-radius: 14px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 10px rgba(245, 158, 11, 0.25);
+            margin-bottom: 10px;
+        }
+
+        .primary-btn:active {
+            transform: scale(0.97);
+        }
+
+        .primary-btn:disabled {
+            background: #475569;
+            color: #94a3b8;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .secondary-btn {
+            background: transparent;
+            color: #94a3b8;
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 12px;
+            border-radius: 14px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.2s ease;
+        }
+
+        /* Verification Action Button Styling */
+        .verification-btn {
+            background: #334155;
+            color: #cbd5e1;
+            border: 2px dashed rgba(255, 255, 255, 0.2);
+            padding: 14px;
+            border-radius: 14px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .verification-btn.unlocked {
+            background: rgba(16, 185, 129, 0.15);
+            border: 2px solid var(--success-color);
+            color: #a7f3d0;
+        }
+
+        .verification-btn.verified {
+            background: var(--success-color);
+            border: 2px solid var(--success-color);
+            color: white;
+            cursor: default;
+        }
+
+        /* Toast Notification */
+        #toast {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.8);
+            background: rgba(245, 158, 11, 0.95);
+            color: var(--police-navy);
+            padding: 15px 30px;
+            border-radius: 20px;
+            font-weight: 800;
+            font-size: 1.5rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            z-index: 10;
+            display: none;
+            text-align: center;
+            pointer-events: none;
+            border: 2px solid white;
+        }
+
+        #toast.show {
+            display: block;
+            animation: popIn 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes popIn {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+            30% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+            70% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(0.8); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-wrapper">
+        <header id="game-header">
+            <div style="text-align: center;">
+                <div class="title-badge">Ingresso MININT 2026</div>
+            </div>
+            <h1 style="text-align: center;">Ministério do Interior</h1>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <p>Nível</p>
+                    <span id="level-num">1</span>
+                </div>
+                <div class="stat-card">
+                    <p>Pontos</p>
+                    <span id="score-num">0</span>
+                </div>
+                <div class="stat-card" id="lives-card">
+                    <p>Vidas</p>
+                    <span id="lives-left">❤️❤️</span>
+                </div>
+            </div>
+            
+            <div class="progress-bar-container">
+                <div id="progress-indicator"></div>
+            </div>
+            <div class="progress-label" id="progress-text">Progresso do Nível: 0/5</div>
+        </header>
+
+        <!-- Toast de Subida de Nível -->
+        <div id="toast">Nível Concluído! 🎉</div>
+
+        <!-- TELA OFFLINE (BLOQUEIO) -->
+        <div id="offline-screen" class="screen">
+            <div class="logo-emblem">🌐</div>
+            <h2>Sem Conexão Online</h2>
+            <p style="margin-bottom: 25px; color: #cbd5e1; line-height: 1.4;">Este jogo de preparação requer uma ligação ativa à internet para funcionar. Por favor, conecte o seu telemóvel à rede de dados ou Wi-Fi para começar.</p>
+            <button class="primary-btn" onclick="checkOnlineStatus(true)">Verificar Conexão</button>
+        </div>
+
+        <!-- TELA INICIAL -->
+        <div id="start-screen" class="screen active">
+            <div class="logo-emblem">🛡️</div>
+            <div id="resume-banner" class="save-banner" style="display: none;">
+                Progresso guardado encontrado! Vais continuar a partir do <b>Nível <span id="saved-level-text">1</span></b>.
+            </div>
+            <div class="instructions">
+                <h3>Regulamento do Quiz:</h3>
+                <ul>
+                    <li>As perguntas são baseadas no <b>Estatuto Orgânico do MININT (Dec. Presidencial 32/18)</b>.</li>
+                    <li>Não há limite de tempo. Lê e responde com calma!</li>
+                    <li>Cada nível consiste em vencer exatamente <b>5 perguntas corretas</b>.</li>
+                    <li>Podes errar apenas uma vez. Se errares <b>2 perguntas</b>, o jogo termina.</li>
+                    <li>A cada 20 jogadas realizadas, precisas de cumprir a verificação para continuar grátis.</li>
+                </ul>
+            </div>
+            <button class="primary-btn" id="start-btn" onclick="startGame()">Iniciar Prova</button>
+            <button class="secondary-btn" id="reset-progress-btn" onclick="clearSavedProgress()" style="display: none;">Apagar Progresso Salvo</button>
+        </div>
+
+        <!-- TELA DE JOGO -->
+        <div id="game-screen" class="screen">
+            <div id="question-area">Carregando pergunta...</div>
+            <div id="options-area">
+                <button class="option-button" onclick="handleAnswerSelection(0)"></button>
+                <button class="option-button" onclick="handleAnswerSelection(1)"></button>
+                <button class="option-button" onclick="handleAnswerSelection(2)"></button>
+                <button class="option-button" onclick="handleAnswerSelection(3)"></button>
+            </div>
+        </div>
+
+        <!-- TELA DE ANÚNCIO (BLOQUEIO DE 20 JOGOS E VERIFICAÇÃO DE HUMANO) -->
+        <div id="ad-screen" class="screen">
+            <div class="logo-emblem" style="color: var(--police-gold);">🔓</div>
+            <h2>Desbloqueio Necessário</h2>
+            <p>Completaste mais um ciclo de 20 rodadas. Para continuar gratuitamente, realiza os dois passos de segurança obrigatórios abaixo:</p>
+            
+            <!-- Passo 1: Abrir anúncio -->
+            <button class="primary-btn" id="ad-trigger-btn" onclick="openAdLink()">1. Ver Anúncio</button>
+            
+            <!-- Passo 2: Botão de Verificação de Humano -->
+            <button class="verification-btn" id="human-verify-btn" onclick="verifyHumanStatus()">2. Verificar se é Humano</button>
+            
+            <!-- Botão de Continuar: Apenas ativo quando Passo 1 e Passo 2 estiverem completos -->
+            <button class="primary-btn" id="ad-continue-btn" onclick="continueAfterAd()" disabled style="background: #334155; color: #64748b;">3. Continuar a Jogar</button>
+        </div>
+
+        <!-- TELA GAME OVER -->
+        <div id="gameover-screen" class="screen">
+            <div class="gameover-title">Eliminado!</div>
+            <div class="results-box">
+                <p>Nível em que estavas: <strong id="end-level">1</strong></p>
+                <p>Pontos nesta sessão: <strong id="end-score">0</strong> pontos</p>
+                <p style="margin-top: 15px; font-size: 0.85rem; line-height: 1.4;" id="performance-feedback"></p>
+            </div>
+            <button class="primary-btn" onclick="goToStartScreen()">Voltar ao Início</button>
+        </div>
+    </div>
+
+    <script>
+        const originalDatabase = [
+            {
+                q: "Qual é o diploma legal que aprova o Estatuto Orgânico do MININT atualmente em vigor?",
+                options: [
+                    "Decreto Presidencial n.º 209/14, de 18 de Agosto",
+                    "Decreto Presidencial n.º 32/18, de 7 de Fevereiro",
+                    "Decreto Executivo n.º 12/18, de 7 de Fevereiro",
+                    "Lei de Bases da Segurança Nacional"
+                ],
+                correct: 1
+            },
+            {
+                q: "Qual diploma legal foi expressamente revogado pelo Decreto Presidencial n.º 32/18?",
+                options: [
+                    "Decreto Presidencial n.º 209/14, de 18 de Agosto",
+                    "Decreto Presidencial n.º 32/18, de 7 de Fevereiro",
+                    "Decreto Executivo n.º 32/18",
+                    "Lei Geral do Trabalho de Angola"
+                ],
+                correct: 0
+            },
+            {
+                q: "Qual é a natureza jurídica do Ministério do Interior (MININT)?",
+                options: [
+                    "É um órgão judicial independente encarregue da fiscalização das fronteiras",
+                    "É um órgão sob segurança militar direta das Forças Armadas",
+                    "É o departamento ministerial auxiliar do Presidente da República e Titular do Poder Executivo",
+                    "É uma instituição privada de utilidade pública"
+                ],
+                correct: 2
+            },
+            {
+                q: "Quem exerce a direção superior do Ministério do Interior, segundo o seu Estatuto Orgânico?",
+                options: [
+                    "O Comandante Geral da Polícia Nacional",
+                    "O Ministro do Interior, coadjuvado por Secretários de Estado",
+                    "O Diretor Geral do Serviço de Investigação Criminal",
+                    "O Presidente da Assembleia Nacional"
+                ],
+                correct: 1
+            },
+            {
+                q: "Qual é a missão do Serviço de Investigação Criminal (SIC)?",
+                options: [
+                    "Patrulhamento ostensivo das ruas e regulação do trânsito",
+                    "Investigar crimes, recolher elementos de prova e apoiar a justiça penal",
+                    "Controlar fronteiras e emissão de vistos migratórios",
+                    "Combater fogos florestais e coordenar a proteção civil"
+                ],
+                correct: 1
+            },
+            {
+                q: "No contexto de segurança pública, qual é a principal vocação da Polícia Nacional?",
+                options: [
+                    "Fiscalização alfandegária e controle monetário",
+                    "Ordem pública, segurança dos cidadãos e prevenção geral da criminalidade",
+                    "Gestão de estabelecimentos prisionais",
+                    "Investigação criminal técnico-científica especializada"
+                ],
+                correct: 1
+            },
+            {
+                q: "Qual é o órgão do MININT responsável pela execução da política migratória do Estado?",
+                options: [
+                    "SIC (Serviço de Investigação Criminal)",
+                    "SPCB (Serviço de Proteção Civil e Bombeiros)",
+                    "SME (Serviço de Migração e Estrangeiros)",
+                    "Serviço Penitenciário"
+                ],
+                correct: 2
+            },
+            {
+                q: "Qual é a dupla missão fundamental do Serviço Penitenciário?",
+                options: [
+                    "Apreensão de viaturas e regulação rodoviária",
+                    "Custódia de cidadãos privados de liberdade e promoção da sua reinserção social",
+                    "Emissão de passaportes e vistos de trabalho",
+                    "Combate a incêndios e socorro a náufragos"
+                ],
+                correct: 1
+            },
+            {
+                q: "Qual órgão do MININT é responsável pela prevenção e resposta a incêndios e calamidades?",
+                options: [
+                    "Serviço de Proteção Civil e Bombeiros",
+                    "Serviço Penitenciário",
+                    "Polícia Nacional",
+                    "Inspecção Geral"
+                ],
+                correct: 0
+            },
+            {
+                q: "O princípio que determina que os agentes só podem agir nos exatos termos permitidos pela lei é o:",
+                options: [
+                    "Princípio da Proporcionalidade",
+                    "Princípio da Imparcialidade",
+                    "Princípio da Legalidade",
+                    "Princípio da Lealdade"
+                ],
+                correct: 2
+            },
+            {
+                q: "O Princípio da Proporcionalidade determina que:",
+                options: [
+                    "O uso da força máxima deve ser a primeira opção de qualquer agente",
+                    "A força e a intervenção devem ser adequadas, necessárias e equilibradas para o fim legal",
+                    "Todos os órgãos devem ter exatamente o mesmo número de efectivos",
+                    "As penas de prisão devem durar sempre metade do tempo estipulado"
+                ],
+                correct: 1
+            },
+            {
+                q: "A exigência de que os agentes actuem sem favoritismos, discriminações ou vinganças refere-se ao:",
+                options: [
+                    "Princípio da Imparcialidade",
+                    "Princípio da Aproximação dos Serviços",
+                    "Princípio da Proporcionalidade",
+                    "Princípio da Legalidade"
+                ],
+                correct: 0
+            },
+            {
+                q: "A Inspecção Geral e a Direcção de Recursos Humanos enquadram-se em qual categoria?",
+                options: [
+                    "Serviços Executivos Directos",
+                    "Serviços de Apoio Técnico",
+                    "Órgãos Consultivos",
+                    "Serviços de Apoio Instrumental"
+                ],
+                correct: 1
+            },
+            {
+                q: "Quais são os dois órgãos consultivos destacados no Estatuto Orgânico do MININT?",
+                options: [
+                    "Gabinete do Ministro e Corpo de Conselheiros",
+                    "Conselho Consultivo e Conselho Superior de Quadros",
+                    "Caixa de Proteção Social e Inspecção Geral",
+                    "Polícia Nacional e SIC"
+                ],
+                correct: 1
+            },
+            {
+                q: "Qual das seguintes estruturas é considerada um Serviço de Apoio Instrumental?",
+                options: [
+                    "Gabinete do Ministro",
+                    "Direcção de Saúde",
+                    "Inspecção Geral",
+                    "Caixa de Proteção Social"
+                ],
+                correct: 0
+            },
+            {
+                q: "O que é o organograma do MININT?",
+                options: [
+                    "Uma lista de todas as leis penais de Angola",
+                    "Uma representação gráfica da estrutura e hierarquia do Ministério",
+                    "A escala salarial de todos os efectivos",
+                    "O mapa rodoviário para uso das viaturas da corporação"
+                ],
+                correct: 1
+            },
+            {
+                q: "Qual princípio defende que a segurança pública deve escutar os cidadãos e colaborar com eles?",
+                options: [
+                    "Princípio da Imparcialidade",
+                    "Princípio da Aproximação dos serviços aos cidadãos",
+                    "Princípio da Legalidade",
+                    "Princípio da Autonomia do Ministério"
+                ],
+                correct: 1
+            },
+            {
+                q: "A Caixa de Proteção Social e o Serviço Executivo Local são classificados como:",
+                options: [
+                    "Serviços Superintendidos",
+                    "Serviços de Apoio Instrumental",
+                    "Órgãos Consultivos",
+                    "Serviços de Apoio Técnico"
+                ],
+                correct: 0
+            }
+        ];
+
+        let questionsDeck = [];
+        let score = 0;
+        let level = 1;
+        let levelProgress = 0; 
+        let lives = 2;
+        let currentQuestion = {};
+        let canAnswer = true;
+        
+        // Controladores da regra de bloqueio absoluto
+        let clickTracker = 0; 
+        let clickedAd = false; 
+        let isHumanVerified = false;
+        const adLink = "https://omg10.com/4/11283714";
+
+        window.onload = function() {
+            checkOnlineStatus();
+            checkSavedProgress();
+            
+            window.addEventListener('online', checkOnlineStatus);
+            window.addEventListener('offline', checkOnlineStatus);
+        };
+
+        function checkOnlineStatus(manualCheck = false) {
+            if (!navigator.onLine) {
+                document.getElementById('game-header').style.display = 'none';
+                showScreen('offline-screen');
+                if (manualCheck) alert("Ainda estás sem ligação à internet.");
+            } else {
+                document.getElementById('game-header').style.display = 'block';
+                if (document.getElementById('offline-screen').classList.contains('active')) {
+                    showScreen('start-screen');
+                }
+            }
+        }
+
+        function checkSavedProgress() {
+            const savedLevel = localStorage.getItem('minint_quiz_level');
+            const savedScore = localStorage.getItem('minint_quiz_score');
+            const savedClicks = localStorage.getItem('minint_quiz_clicks');
+            
+            if (savedLevel && savedScore) {
+                level = parseInt(savedLevel);
+                score = parseInt(savedScore);
+                if (savedClicks) clickTracker = parseInt(savedClicks);
+                
+                document.getElementById('resume-banner').style.display = 'block';
+                document.getElementById('saved-level-text').textContent = level;
+                document.getElementById('start-btn').textContent = "Retomar Prova";
+                document.getElementById('reset-progress-btn').style.display = 'block';
+            } else {
+                document.getElementById('resume-banner').style.display = 'none';
+                document.getElementById('start-btn').textContent = "Iniciar Prova";
+                document.getElementById('reset-progress-btn').style.display = 'none';
+            }
+            updateDisplay();
+        }
+
+        function clearSavedProgress() {
+            localStorage.removeItem('minint_quiz_level');
+            localStorage.removeItem('minint_quiz_score');
+            localStorage.removeItem('minint_quiz_clicks');
+            level = 1;
+            score = 0;
+            clickTracker = 0;
+            checkSavedProgress();
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function startGame() {
+            if (!navigator.onLine) {
+                checkOnlineStatus();
+                return;
+            }
+            lives = 2;
+            levelProgress = 0;
+            canAnswer = true;
+            questionsDeck = [...originalDatabase];
+            shuffleArray(questionsDeck);
+            
+            updateDisplay();
+            showScreen('game-screen');
+            loadNextQuestion();
+        }
+
+        function loadNextQuestion() {
+            if (!navigator.onLine) {
+                checkOnlineStatus();
+                return;
+            }
+
+            if (clickTracker >= 20) {
+                prepareAdScreen();
+                return;
+            }
+
+            canAnswer = true;
+            
+            const buttons = document.querySelectorAll('.option-button');
+            buttons.forEach(btn => {
+                btn.className = 'option-button';
+            });
+
+            if (questionsDeck.length === 0) {
+                questionsDeck = [...originalDatabase];
+                shuffleArray(questionsDeck);
+            }
+
+            currentQuestion = questionsDeck.pop();
+            document.getElementById('question-area').textContent = currentQuestion.q;
+            
+            buttons.forEach((button, index) => {
+                button.textContent = currentQuestion.options[index];
+            });
+        }
+
+        function handleAnswerSelection(index) {
+            if (!canAnswer) return;
+            canAnswer = false;
+
+            const buttons = document.querySelectorAll('.option-button');
+            
+            clickTracker++;
+            localStorage.setItem('minint_quiz_clicks', clickTracker);
+            
+            if (index === currentQuestion.correct) {
+                buttons[index].classList.add('correct');
+                score += 10;
+                levelProgress++;
+                
+                localStorage.setItem('minint_quiz_score', score);
+
+                if (levelProgress >= 5) {
+                    level++;
+                    levelProgress = 0;
+                    localStorage.setItem('minint_quiz_level', level);
+                    triggerLevelUpToast();
+                }
+            } else {
+                buttons[index].classList.add('wrong');
+                buttons[currentQuestion.correct].classList.add('correct');
+                lives--;
+            }
+
+            updateDisplay();
+
+            setTimeout(() => {
+                if (clickTracker >= 20) {
+                    prepareAdScreen();
+                } else if (lives > 0) {
+                    loadNextQuestion();
+                } else {
+                    endGame();
+                }
+            }, 1200);
+        }
+
+        // Configura e bloqueia a ecrã do anúncio com as novas regras
+        function prepareAdScreen() {
+            clickedAd = false;
+            isHumanVerified = false;
+
+            // Reinicia botão "Verificar se é Humano"
+            const verifyBtn = document.getElementById('human-verify-btn');
+            verifyBtn.className = 'verification-btn';
+            verifyBtn.innerHTML = "2. Verificar se é Humano";
+
+            // Bloqueia o botão de prosseguir
+            const continueBtn = document.getElementById('ad-continue-btn');
+            continueBtn.disabled = true;
+            continueBtn.style.background = '#334155';
+            continueBtn.style.color = '#64748b';
+
+            showScreen('ad-screen');
+        }
+
+        function openAdLink() {
+            window.open(adLink, '_blank');
+            clickedAd = true;
+            
+            // Ativa visualmente o botão de verificação humana como disponível
+            const verifyBtn = document.getElementById('human-verify-btn');
+            verifyBtn.classList.add('unlocked');
+            
+            validateValidationSteps();
+        }
+
+        function verifyHumanStatus() {
+            if (!clickedAd) {
+                alert("Deves primeiro clicar no Passo 1 para ver o anúncio!");
+                return;
+            }
+
+            isHumanVerified = true;
+            const verifyBtn = document.getElementById('human-verify-btn');
+            verifyBtn.className = 'verification-btn verified';
+            verifyBtn.innerHTML = "✓ Verificado com Sucesso";
+
+            validateValidationSteps();
+        }
+
+        function validateValidationSteps() {
+            if (clickedAd && isHumanVerified) {
+                const continueBtn = document.getElementById('ad-continue-btn');
+                continueBtn.disabled = false;
+                continueBtn.style.background = 'var(--success-color)';
+                continueBtn.style.color = 'white';
+            }
+        }
+
+        function continueAfterAd() {
+            if (!clickedAd || !isHumanVerified) {
+                alert("Cumpre os passos 1 e 2 primeiro.");
+                return;
+            }
+            
+            clickTracker = 0;
+            localStorage.setItem('minint_quiz_clicks', clickTracker);
+            
+            if (lives > 0) {
+                showScreen('game-screen');
+                loadNextQuestion();
+            } else {
+                endGame();
+            }
+        }
+
+        function triggerLevelUpToast() {
+            const toast = document.getElementById('toast');
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 1200);
+        }
+
+        function updateDisplay() {
+            document.getElementById('score-num').textContent = score;
+            document.getElementById('level-num').textContent = level;
+            
+            const livesEl = document.getElementById('lives-left');
+            if (lives === 2) {
+                livesEl.textContent = "❤️❤️";
+            } else if (lives === 1) {
+                livesEl.textContent = "❤️💔";
+            } else {
+                livesEl.textContent = "💔💔";
+            }
+
+            const progressPercent = (levelProgress / 5) * 100;
+            document.getElementById('progress-indicator').style.width = progressPercent + '%';
+            document.getElementById('progress-text').textContent = `Progresso do Nível: ${levelProgress}/5`;
+        }
+
+        function endGame() {
+            document.getElementById('end-score').textContent = score;
+            document.getElementById('end-level').textContent = level;
+            
+            const feedbackEl = document.getElementById('performance-feedback');
+            if (score >= 100) {
+                feedbackEl.innerHTML = "🏆 <strong>Excelente!</strong> Tens um domínio incrível da estrutura orgânica do MININT. Continua a praticar para manteres o ritmo!";
+            } else {
+                feedbackEl.innerHTML = "📖 <strong>Podes melhorar!</strong> Revê a lição com foco na diferença entre os órgãos operativos (SIC, SME, PN) e os seus princípios.";
+            }
+            
+            showScreen('gameover-screen');
+        }
+
+        function goToStartScreen() {
+            checkSavedProgress();
+            showScreen('start-screen');
+        }
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+    </script>
+</body>
+</html>
